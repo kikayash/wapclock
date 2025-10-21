@@ -1,0 +1,633 @@
+<!DOCTYPE html>
+<html lang="id">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>WAPPClock</title>
+    <style>
+        * {
+            margin: 0;
+            padding: 0;
+            box-sizing: border-box;
+        }
+
+        body {
+            font-family: 'Segoe UI', Tahoma, Geneva, Verdana, sans-serif;
+            background: linear-gradient(135deg, #1e293b 0%, #334155 50%, #1e293b 100%);
+            min-height: 100vh;
+            padding: 20px;
+            color: white;
+        }
+
+        .container {
+            max-width: 1400px;
+            margin: 0 auto;
+        }
+
+        .header {
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            margin-bottom: 30px;
+            flex-wrap: wrap;
+            gap: 20px;
+        }
+
+        h1 {
+            font-size: 2.5em;
+            display: flex;
+            align-items: center;
+            gap: 15px;
+        }
+
+        .btn {
+            padding: 12px 24px;
+            border: none;
+            border-radius: 8px;
+            cursor: pointer;
+            font-size: 16px;
+            font-weight: 600;
+            transition: all 0.3s;
+        }
+
+        .btn-add {
+            background: #2563eb;
+            color: white;
+        }
+
+        .btn-add:hover {
+            background: #1d4ed8;
+        }
+
+        .btn-start-all {
+            background: #22c55e;
+            color: white;
+        }
+
+        .btn-start-all:hover {
+            background: #16a34a;
+        }
+
+        .btn-pause-all {
+            background: #eab308;
+            color: white;
+        }
+
+        .btn-pause-all:hover {
+            background: #ca8a04;
+        }
+
+        .stopwatch-grid {
+            display: grid;
+            grid-template-columns: repeat(auto-fit, minmax(500px, 1fr));
+            gap: 24px;
+        }
+
+        .stopwatch-card {
+            background: #1e293b;
+            border-radius: 16px;
+            padding: 24px;
+            border: 2px solid #334155;
+            box-shadow: 0 10px 30px rgba(0,0,0,0.3);
+        }
+
+        .card-header {
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            margin-bottom: 20px;
+        }
+
+        .stopwatch-name {
+            font-size: 1.8em;
+            font-weight: bold;
+            background: transparent;
+            border: none;
+            border-bottom: 2px solid #475569;
+            color: white;
+            padding: 5px 10px;
+            outline: none;
+            transition: border-color 0.3s;
+        }
+
+        .stopwatch-name:focus {
+            border-bottom-color: #3b82f6;
+        }
+
+        .btn-delete {
+            background: #dc2626;
+            color: white;
+            padding: 8px 12px;
+            border: none;
+            border-radius: 6px;
+            cursor: pointer;
+            transition: background 0.3s;
+        }
+
+        .btn-delete:hover {
+            background: #b91c1c;
+        }
+
+        .time-display {
+            font-size: 4em;
+            font-family: 'Courier New', monospace;
+            text-align: center;
+            background: #0f172a;
+            padding: 30px;
+            border-radius: 12px;
+            margin-bottom: 20px;
+            color: #60a5fa;
+            letter-spacing: 3px;
+        }
+
+        .controls {
+            display: flex;
+            gap: 10px;
+            margin-bottom: 20px;
+        }
+
+        .btn-start {
+            flex: 1;
+            background: #22c55e;
+            color: white;
+            padding: 15px;
+            font-size: 18px;
+        }
+
+        .btn-start:hover {
+            background: #16a34a;
+        }
+
+        .btn-start.pause {
+            background: #eab308;
+        }
+
+        .btn-start.pause:hover {
+            background: #ca8a04;
+        }
+
+        .btn-reset {
+            background: #dc2626;
+            color: white;
+            padding: 15px 20px;
+        }
+
+        .btn-reset:hover {
+            background: #b91c1c;
+        }
+
+        .time-buttons {
+            margin-bottom: 15px;
+        }
+
+        .time-buttons p {
+            color: #94a3b8;
+            font-size: 0.9em;
+            margin-bottom: 8px;
+        }
+
+        .time-btn-group {
+            display: grid;
+            grid-template-columns: repeat(3, 1fr);
+            gap: 8px;
+        }
+
+        .btn-time {
+            background: #475569;
+            color: white;
+            padding: 10px;
+            border: none;
+            border-radius: 6px;
+            cursor: pointer;
+            transition: background 0.3s;
+        }
+
+        .btn-time:hover {
+            background: #334155;
+        }
+
+        .notes-section {
+            margin-bottom: 15px;
+        }
+
+        .notes-section p {
+            color: #94a3b8;
+            font-size: 0.9em;
+            margin-bottom: 8px;
+        }
+
+        textarea {
+            width: 100%;
+            background: #0f172a;
+            color: white;
+            border: 2px solid #475569;
+            border-radius: 8px;
+            padding: 12px;
+            resize: none;
+            font-family: inherit;
+            outline: none;
+            transition: border-color 0.3s;
+        }
+
+        textarea:focus {
+            border-color: #3b82f6;
+        }
+
+        .history-section {
+            margin-top: 15px;
+        }
+
+        .history-section p {
+            color: #94a3b8;
+            font-size: 0.9em;
+            margin-bottom: 8px;
+        }
+
+        .history-list {
+            background: #0f172a;
+            border-radius: 8px;
+            padding: 12px;
+            max-height: 150px;
+            overflow-y: auto;
+        }
+
+        .history-item {
+            font-size: 0.85em;
+            color: #cbd5e1;
+            padding: 6px 0;
+            border-bottom: 1px solid #334155;
+        }
+
+        .history-item:last-child {
+            border-bottom: none;
+        }
+
+        .history-time {
+            color: #60a5fa;
+            font-weight: bold;
+        }
+
+        .history-detail {
+            color: #64748b;
+        }
+
+        @media (max-width: 768px) {
+            .stopwatch-grid {
+                grid-template-columns: 1fr;
+            }
+
+            h1 {
+                font-size: 1.8em;
+            }
+
+            .time-display {
+                font-size: 2.5em;
+            }
+        }
+    </style>
+</head>
+<body>
+    <div class="container">
+        <div class="header">
+            <h1>⏱️ WAPPClock</h1>
+            <div style="display: flex; gap: 10px; align-items: center;">
+                <button class="btn btn-start-all" onclick="startAll()">▶️ Start All</button>
+                <button class="btn btn-pause-all" onclick="pauseAll()">⏸️ Pause All</button>
+                <button class="btn btn-add" onclick="addStopwatch()">➕ Tambah Stopwatch</button>
+                <!-- Set all times controls -->
+                <div style="display:flex; gap:6px; align-items:center; margin-left:10px;">
+                    <label style="font-size:0.9em; color:#cbd5e1;">Set semua ke</label>
+                    <input id="set-hours" type="number" min="0" value="0" style="width:60px; padding:6px; border-radius:6px; border:1px solid #475569; background:#0f172a; color:white;">
+                    <label style="font-size:0.9em; color:#cbd5e1;">jam</label>
+                    <input id="set-minutes" type="number" min="0" max="59" value="0" style="width:60px; padding:6px; border-radius:6px; border:1px solid #475569; background:#0f172a; color:white;">
+                    <label style="font-size:0.9em; color:#cbd5e1;">menit</label>
+                    <button class="btn btn-add" onclick="setAllTimeFromInputs()">⏲️ Set Semua</button>
+                    <button class="btn btn-start-all" onclick="setAllPreset(9,0)">9 jam</button>
+                </div>
+            </div>
+        </div>
+        <div class="stopwatch-grid" id="stopwatchContainer"></div>
+    </div>
+
+    <script>
+        let stopwatches = [
+            { id: 1, name: 'Tim A', time: 0, isRunning: false, notes: '', history: [] },
+            { id: 2, name: 'Tim B', time: 0, isRunning: false, notes: '', history: [] },
+            { id: 3, name: 'Tim C', time: 0, isRunning: false, notes: '', history: [] }
+        ];
+
+        let intervals = {};
+
+        function formatTime(seconds) {
+            const hrs = Math.floor(seconds / 3600);
+            const mins = Math.floor((seconds % 3600) / 60);
+            const secs = seconds % 60;
+            return `${String(hrs).padStart(2, '0')}:${String(mins).padStart(2, '0')}:${String(secs).padStart(2, '0')}`;
+        }
+
+        function renderStopwatches() {
+            const container = document.getElementById('stopwatchContainer');
+            container.innerHTML = '';
+
+            stopwatches.forEach(sw => {
+                const card = document.createElement('div');
+                card.className = 'stopwatch-card';
+                card.innerHTML = `
+                    <div class="card-header">
+                        <input type="text" class="stopwatch-name" value="${sw.name}" 
+                               onchange="updateName(${sw.id}, this.value)">
+                        ${stopwatches.length > 1 ? `<button class="btn-delete" onclick="removeStopwatch(${sw.id})">🗑️ Hapus</button>` : ''}
+                    </div>
+                    
+                    <div class="time-display" id="time-${sw.id}">${formatTime(sw.time)}</div>
+                    
+                    <div class="controls">
+                        <button class="btn btn-start ${sw.isRunning ? 'pause' : ''}" 
+                                onclick="toggleStopwatch(${sw.id})" id="btn-${sw.id}">
+                            ${sw.isRunning ? '⏸️ Pause' : '▶️ Start'}
+                        </button>
+                        <button class="btn btn-reset" onclick="resetStopwatch(${sw.id})">🔄 Reset</button>
+                    </div>
+
+                    <div class="time-buttons">
+                        <p>Tambah Waktu:</p>
+                        <div class="time-btn-group">
+                            <button class="btn-time" onclick="addTime(${sw.id}, 5)">+5 menit</button>
+                            <button class="btn-time" onclick="addTime(${sw.id}, 10)">+10 menit</button>
+                            <button class="btn-time" onclick="addTime(${sw.id}, 30)">+30 menit</button>
+                        </div>
+                    </div>
+
+                    <div class="time-buttons">
+                        <p>Kurangi Waktu:</p>
+                        <div class="time-btn-group">
+                            <button class="btn-time" onclick="subtractTime(${sw.id}, 5)">-5 menit</button>
+                            <button class="btn-time" onclick="subtractTime(${sw.id}, 10)">-10 menit</button>
+                            <button class="btn-time" onclick="subtractTime(${sw.id}, 30)">-30 menit</button>
+                        </div>
+                    </div>
+
+                    <div class="notes-section">
+                        <p>Catatan:</p>
+                        <textarea rows="3" placeholder="Tambahkan catatan di sini..." 
+                                  onchange="updateNotes(${sw.id}, this.value)">${sw.notes}</textarea>
+                    </div>
+
+                    ${sw.history.length > 0 ? `
+                        <div class="history-section">
+                            <p>Histori Perubahan (5 terakhir):</p>
+                            <div class="history-list" id="history-${sw.id}">
+                                ${sw.history.slice(-5).reverse().map(h => `
+                                    <div class="history-item">
+                                        <span class="history-time">${h.time}</span> - ${h.action}
+                                        ${h.from ? `<span class="history-detail"> (${h.from} → ${h.to})</span>` : ''}
+                                        ${h.previousTime ? `<span class="history-detail"> (sebelumnya: ${h.previousTime})</span>` : ''}
+                                    </div>
+                                `).join('')}
+                            </div>
+                        </div>
+                    ` : ''}
+                `;
+                container.appendChild(card);
+            });
+        }
+
+        function updateTime(id) {
+            const sw = stopwatches.find(s => s.id === id);
+            if (sw) {
+                const timeDisplay = document.getElementById(`time-${id}`);
+                if (timeDisplay) {
+                    timeDisplay.textContent = formatTime(sw.time);
+                }
+            }
+        }
+
+        function toggleStopwatch(id) {
+            const sw = stopwatches.find(s => s.id === id);
+            if (!sw) return;
+
+            // Prevent starting a stopwatch that has zero time
+            if (!sw.isRunning && sw.time <= 0) {
+                alert('Waktu bernilai 0. Tambahkan waktu terlebih dahulu sebelum memulai.');
+                return;
+            }
+
+            sw.isRunning = !sw.isRunning;
+            
+            const btn = document.getElementById(`btn-${id}`);
+            if (sw.isRunning) {
+                btn.textContent = '⏸️ Pause';
+                btn.classList.add('pause');
+                // countdown: decrement time every second
+                intervals[id] = setInterval(() => {
+                    if (sw.time > 0) {
+                        sw.time--;
+                        updateTime(id);
+                        if (sw.time === 0) {
+                            // stop timer and record history when it reaches zero
+                            sw.isRunning = false;
+                            clearInterval(intervals[id]);
+                            delete intervals[id];
+                            btn.textContent = '▶️ Start';
+                            btn.classList.remove('pause');
+                            sw.history.push({
+                                action: 'Waktu habis',
+                                time: new Date().toLocaleTimeString('id-ID')
+                            });
+                            renderStopwatches();
+                        }
+                    }
+                }, 1000);
+            } else {
+                btn.textContent = '▶️ Start';
+                btn.classList.remove('pause');
+                clearInterval(intervals[id]);
+                delete intervals[id];
+            }
+        }
+
+        function resetStopwatch(id) {
+            const sw = stopwatches.find(s => s.id === id);
+            if (!sw) return;
+
+            const previousTime = formatTime(sw.time);
+            sw.time = 0;
+            sw.isRunning = false;
+            
+            if (intervals[id]) {
+                clearInterval(intervals[id]);
+                delete intervals[id];
+            }
+
+            sw.history.push({
+                action: 'Reset',
+                time: new Date().toLocaleTimeString('id-ID'),
+                previousTime: previousTime
+            });
+
+            renderStopwatches();
+        }
+
+        function addTime(id, minutes) {
+            const sw = stopwatches.find(s => s.id === id);
+            if (!sw) return;
+
+            const from = formatTime(sw.time);
+            sw.time += minutes * 60;
+            const to = formatTime(sw.time);
+
+            sw.history.push({
+                action: `+${minutes} menit`,
+                time: new Date().toLocaleTimeString('id-ID'),
+                from: from,
+                to: to
+            });
+
+            updateTime(id);
+            renderStopwatches();
+        }
+
+        function subtractTime(id, minutes) {
+            const sw = stopwatches.find(s => s.id === id);
+            if (!sw) return;
+
+            const from = formatTime(sw.time);
+            sw.time = Math.max(0, sw.time - (minutes * 60));
+            const to = formatTime(sw.time);
+
+            sw.history.push({
+                action: `-${minutes} menit`,
+                time: new Date().toLocaleTimeString('id-ID'),
+                from: from,
+                to: to
+            });
+
+            // If time became zero while running, stop the timer and add history
+            if (sw.time === 0 && sw.isRunning) {
+                if (intervals[id]) {
+                    clearInterval(intervals[id]);
+                    delete intervals[id];
+                }
+                sw.isRunning = false;
+                sw.history.push({
+                    action: 'Waktu habis',
+                    time: new Date().toLocaleTimeString('id-ID')
+                });
+            }
+
+            updateTime(id);
+            renderStopwatches();
+        }
+
+        function updateName(id, name) {
+            const sw = stopwatches.find(s => s.id === id);
+            if (sw) {
+                sw.name = name;
+            }
+        }
+
+        function updateNotes(id, notes) {
+            const sw = stopwatches.find(s => s.id === id);
+            if (sw) {
+                sw.notes = notes;
+            }
+        }
+
+        function addStopwatch() {
+            if (stopwatches.length >= 6) {
+                alert('Maksimal 6 stopwatch!');
+                return;
+            }
+
+            const newId = Math.max(...stopwatches.map(sw => sw.id)) + 1;
+            const newLetter = String.fromCharCode(65 + stopwatches.length);
+            
+            stopwatches.push({
+                id: newId,
+                name: `Tim ${newLetter}`,
+                time: 0,
+                isRunning: false,
+                notes: '',
+                history: []
+            });
+
+            renderStopwatches();
+        }
+
+        function removeStopwatch(id) {
+            if (stopwatches.length <= 1) {
+                alert('Minimal harus ada 1 stopwatch!');
+                return;
+            }
+
+            if (intervals[id]) {
+                clearInterval(intervals[id]);
+                delete intervals[id];
+            }
+
+            stopwatches = stopwatches.filter(sw => sw.id !== id);
+            renderStopwatches();
+        }
+
+        function startAll() {
+            stopwatches.forEach(sw => {
+                if (!sw.isRunning) {
+                    toggleStopwatch(sw.id);
+                }
+            });
+        }
+
+        function pauseAll() {
+            stopwatches.forEach(sw => {
+                if (sw.isRunning) {
+                    toggleStopwatch(sw.id);
+                }
+            });
+        }
+
+        // Set all stopwatch times helpers
+        function setAllTimeFromInputs() {
+            const h = parseInt(document.getElementById('set-hours').value || '0', 10);
+            const m = parseInt(document.getElementById('set-minutes').value || '0', 10);
+            if (isNaN(h) || isNaN(m) || h < 0 || m < 0 || m > 59) {
+                alert('Masukkan jam/menit yang valid (menit 0-59).');
+                return;
+            }
+            setAllTime(h, m);
+        }
+
+        function setAllPreset(hours, minutes) {
+            setAllTime(hours, minutes);
+            // update inputs to reflect preset
+            const hoursInput = document.getElementById('set-hours');
+            const minutesInput = document.getElementById('set-minutes');
+            if (hoursInput) hoursInput.value = hours;
+            if (minutesInput) minutesInput.value = minutes;
+        }
+
+        function setAllTime(hours, minutes) {
+            const totalSeconds = (Math.max(0, hours) * 3600) + (Math.max(0, Math.min(59, minutes)) * 60);
+            stopwatches.forEach(sw => {
+                const from = formatTime(sw.time);
+                sw.time = totalSeconds;
+                // stop any running intervals
+                if (intervals[sw.id]) {
+                    clearInterval(intervals[sw.id]);
+                    delete intervals[sw.id];
+                }
+                sw.isRunning = false;
+                sw.history.push({
+                    action: `Set semua ke ${hours} jam ${minutes} menit`,
+                    time: new Date().toLocaleTimeString('id-ID'),
+                    from: from,
+                    to: formatTime(sw.time)
+                });
+            });
+            renderStopwatches();
+        }
+
+        // Initialize
+        renderStopwatches();
+    </script>
+</body>
+</html>
